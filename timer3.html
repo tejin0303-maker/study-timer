@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>🎄 크리스마스 문제풀이 타이머 (자동 진행)</title>
+  <style>
+    :root {
+      --red: #c62828;
+      --green: #2e7d32;
+      --gold: #ffca28;
+      --bg-top: #102027;
+      --bg-bottom: #183a37;
+      --card-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 12px;
+      background: radial-gradient(circle at top, #1b5e20 0, #0d1b2a 45%, #000814 100%);
+      color: #222;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.15);
+      padding: 20px 18px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before,
+    .app::after {
+      content: "❄";
+      position: absolute;
+      font-size: 32px;
+      color: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+    .app::before {
+      top: 6px;
+      right: 22px;
+    }
+    .app::after {
+      bottom: 8px;
+      left: 18px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+    }
+
+    .title span.icon {
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #555;
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, var(--red), var(--gold));
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.2);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .controls label {
+      margin-right: 4px;
+      font-weight: 500;
+    }
+
+    .controls input[type="number"] {
+      width: 70px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #bbb;
+      font-size: 0.9rem;
+    }
+
+    .controls button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--red), var(--gold));
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .controls button:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .controls button.secondary {
+      background: linear-gradient(135deg, #455a64, #78909c);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 12px 0;
+      padding: 10px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(46, 125, 50, 0.1), rgba(198, 40, 40, 0.06));
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .status-line {
+      font-size: 0.9rem;
+    }
+
+    .status-line strong {
+      color: var(--green);
+    }
+
+    .timer-block {
+      text-align: center;
+      margin: 10px 0 4px;
+      padding: 8px 4px 4px;
+    }
+
+    .timer {
+      font-size: 3.2rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--red);
+      text-shadow: 0 0 10px rgba(198, 40, 40, 0.25);
+    }
+
+    .phase {
+      font-size: 1.05rem;
+      margin-top: 4px;
+    }
+
+    .phase-solve {
+      color: var(--green);
+    }
+
+    .phase-review {
+      color: #e65100;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0 4px;
+    }
+
+    .buttons-row button {
+      min-width: 160px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #666;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .hint span {
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    .log {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0,0,0,0.1);
+      font-size: 0.85rem;
+    }
+
+    .log-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #37474f;
+    }
+
+    .log-title span {
+      font-size: 0.95rem;
+    }
+
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .progress-item {
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .pill-wait {
+      background: #fafafa;
+    }
+    .pill-active {
+      background: rgba(46, 125, 50, 0.12);
+      border-color: rgba(46, 125, 50, 0.5);
+      font-weight: 600;
+    }
+    .pill-done {
+      background: rgba(198, 40, 40, 0.08);
+      border-color: rgba(198, 40, 40, 0.5);
+    }
+
+    @media (max-width: 520px) {
+      .title {
+        font-size: 1.1rem;
+      }
+      .timer {
+        font-size: 2.4rem;
+      }
+      .controls {
+        gap: 6px;
+      }
+      .controls label {
+        font-size: 0.8rem;
+      }
+      .controls input[type="number"] {
+        width: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">
+        <span class="icon">🎄</span>
+        <span>크리스마스 문제풀이 타이머</span>
+      </div>
+      <div class="subtitle">
+        <div class="badge">🎅 Auto-chain mode</div>
+        <div>풀이 → 정답확인 → 다음 문제 (자동 진행)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label for="totalQuestions">총 문제</label>
+      <input type="number" id="totalQuestions" min="1" value="20">
+
+      <label for="solveMinutes">풀이(분)</label>
+      <input type="number" id="solveMinutes" min="1" value="3">
+
+      <label for="reviewMinutes">정답확인(분)</label>
+      <input type="number" id="reviewMinutes" min="1" value="3">
+
+      <button id="initBtn">세션 시작 🎁</button>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-line" id="sessionInfo">세션이 시작되지 않았습니다.</div>
+      <div class="status-line" id="questionInfo"></div>
+    </div>
+
+    <div class="timer-block">
+      <div class="timer" id="timerDisplay">00:00</div>
+      <div class="phase" id="phaseDisplay"></div>
+    </div>
+
+    <div class="buttons-row">
+      <button id="startQuestionBtn" class="secondary" disabled>첫 문제 시작 (Enter)</button>
+      <button id="nextPhaseBtn" disabled>현재 단계 즉시 종료 (Space)</button>
+    </div>
+
+    <div class="hint">
+      단축키: <span>Enter</span> = 첫 문제 시작 · <span>Space</span> = 현재 단계 바로 넘기기<br>
+      (브라우저 음성을 쓰기 때문에, 처음 한 번은 버튼을 눌러줘야 TTS가 잘 동작할 수 있습니다.)
+    </div>
+
+    <div class="log">
+      <div class="log-title">
+        <span>🕯</span> <span>진행상황</span>
+      </div>
+      <div id="progressList" class="progress-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 설정 (초 단위, 세션 시작 시 갱신) =====
+    let SOLVE_SECONDS = 180;
+    let REVIEW_SECONDS = 180;
+
+    // ===== 상태 =====
+    let totalQuestions = 0;
+    let currentQuestion = 0;
+    let phase = null;          // 'solve' | 'review' | null
+    let remaining = 0;
+    let timerId = null;
+    let sessionStarted = false;
+
+    // 각 문제별 기록
+    let questionLog = [];      // { status: '대기'|'진행중'|'완료', solveUsed, reviewUsed }
+    let phaseStartTime = null; // 현재 단계 시작 시각(ms)
+
+    // ===== DOM =====
+    const initBtn = document.getElementById('initBtn');
+    const totalQuestionsInput = document.getElementById('totalQuestions');
+    const solveMinutesInput = document.getElementById('solveMinutes');
+    const reviewMinutesInput = document.getElementById('reviewMinutes');
+
+    const sessionInfo = document.getElementById('sessionInfo');
+    const questionInfo = document.getElementById('questionInfo');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const phaseDisplay = document.getElementById('phaseDisplay');
+    const startQuestionBtn = document.getElementById('startQuestionBtn');
+    const nextPhaseBtn = document.getElementById('nextPhaseBtn');
+    const progressList = document.getElementById('progressList');
+
+    // ===== TTS =====
+    let koVoice = null;
+
+    function initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      koVoice = voices.find(v => v.lang && v.lang.startsWith('ko')) || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = initVoices;
+      initVoices();
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      if (koVoice) utter.voice = koVoice;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    // ===== 유틸 =====
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatTime(remaining);
+    }
+
+    function updatePhaseDisplay() {
+      if (!phase) {
+        phaseDisplay.textContent = '';
+        phaseDisplay.className = 'phase';
+        return;
+      }
+      if (phase === 'solve') {
+        phaseDisplay.textContent = '풀이 단계 – 정답/해설 보지 말고 풀기만 하세요.';
+        phaseDisplay.className = 'phase phase-solve';
+      } else if (phase === 'review') {
+        phaseDisplay.textContent = '정답확인 단계 – 정답·해설 확인 + 한 줄 이유 정리.';
+        phaseDisplay.className = 'phase phase-review';
+      }
+    }
+
+    function updateSessionInfo() {
+      if (!sessionStarted) {
+        sessionInfo.textContent = '세션이 시작되지 않았습니다.';
+        questionInfo.textContent = '';
+      } else {
+        const solveMin = SOLVE_SECONDS / 60;
+        const reviewMin = REVIEW_SECONDS / 60;
+        sessionInfo.textContent =
+          `총 ${totalQuestions}문제 | 풀이 ${solveMin}분 / 정답확인 ${reviewMin}분`;
+        if (currentQuestion === 0) {
+          questionInfo.textContent =
+            `세션이 시작되었습니다. 1번 문제를 시작하려면 Enter 또는 [첫 문제 시작] 버튼을 누르세요.`;
+        } else {
+          questionInfo.textContent =
+            `현재 문제: ${currentQuestion} / ${totalQuestions}`;
+        }
+      }
+    }
+
+    function renderProgress() {
+      progressList.innerHTML = '';
+      questionLog.forEach((q, idx) => {
+        const div = document.createElement('div');
+        div.className = 'progress-item';
+        const n = idx + 1;
+        let pillClass = 'pill-wait';
+        let icon = '⏳';
+        if (q.status === '진행중') {
+          pillClass = 'pill-active';
+          icon = '🎄';
+        } else if (q.status === '완료') {
+          pillClass = 'pill-done';
+          icon = '✅';
+        }
+        div.classList.add(pillClass);
+        div.textContent = `${icon} ${n}번`;
+        progressList.appendChild(div);
+      });
+    }
+
+    function clearTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    // ===== 단계 전환 =====
+    function startSolvePhase() {
+      if (currentQuestion < 1 || currentQuestion > totalQuestions) return;
+
+      phase = 'solve';
+      remaining = SOLVE_SECONDS;
+      phaseStartTime = Date.now();
+
+      questionLog[currentQuestion - 1].status = '진행중';
+
+      updatePhaseDisplay();
+      updateTimerDisplay();
+      updateSessionInfo();
+      renderProgress();
+
+      startQuestionBtn.disabled = true;
+      nextPhaseBtn.disabled = false;
+
+      // 음성: 문제풀이 시작
+      speak('문제풀이를 시작하세요');
+
+      clearTimer();
+      timerId = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0;
+          updateTimerDisplay();
+          clearTimer();
+          const elapsed = Math.round((Date.now() - phaseStartTime) / 1000);
+          questionLog[currentQuestion - 1].solveUsed = elapsed;
+          startReviewPhase(); // 자동으로 정답확인 단계
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function startReviewPhase() {
+      if (currentQuestion < 1 || currentQuestion > totalQuestions) return;
+
+      phase = 'review';
+      remaining = REVIEW_SECONDS;
+      phaseStartTime = Date.now();
+
+      updatePhaseDisplay();
+      updateTimerDisplay();
+      updateSessionInfo();
+      renderProgress();
+
+      startQuestionBtn.disabled = true;
+      nextPhaseBtn.disabled = false;
+
+      // 음성: 정답을 확인하세요
+      speak('정답을 확인하세요');
+
+      clearTimer();
+      timerId = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0;
+          updateTimerDisplay();
+          clearTimer();
+          finishReviewPhase(); // 정답확인 끝 → 자동으로 다음 문제 또는 종료
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function finishReviewPhase() {
+      if (phase !== 'review') return;
+
+      const elapsed = Math.round((Date.now() - phaseStartTime) / 1000);
+      questionLog[currentQuestion - 1].reviewUsed = elapsed;
+      questionLog[currentQuestion - 1].status = '완료';
+      renderProgress();
+
+      phase = null;
+      updatePhaseDisplay();
+      nextPhaseBtn.disabled = true;
+
+      if (currentQuestion < totalQuestions) {
+        // 다음 문제로 자동 진행
+        speak('다음 문제로 넘어가세요');
+        currentQuestion++;
+        updateSessionInfo();
+        startSolvePhase();
+      } else {
+        // 모든 문제 종료
+        speak('모든 문제를 완료했습니다. 수고하셨습니다.');
+        updateSessionInfo();
+        questionInfo.textContent = `모든 문제를 완료했습니다. 수고하셨습니다. 🎁`;
+        startQuestionBtn.disabled = true;
+      }
+    }
+
+    function startFirstQuestion() {
+      if (!sessionStarted) return;
+      if (currentQuestion === 0) {
+        currentQuestion = 1;
+      }
+      updateSessionInfo();
+      startSolvePhase();
+    }
+
+    // ===== 이벤트 =====
+    initBtn.addEventListener('click', () => {
+      clearTimer();
+
+      const total = parseInt(totalQuestionsInput.value, 10);
+      const solveMin = parseInt(solveMinutesInput.value, 10);
+      const reviewMin = parseInt(reviewMinutesInput.value, 10);
+
+      if (!total || !solveMin || !reviewMin || total <= 0 || solveMin <= 0 || reviewMin <= 0) {
+        alert('총 문제 수, 풀이 시간, 정답확인 시간을 모두 1 이상으로 입력해 주세요.');
+        return;
+      }
+
+      totalQuestions = total;
+      SOLVE_SECONDS = solveMin * 60;
+      REVIEW_SECONDS = reviewMin * 60;
+
+      sessionStarted = true;
+      currentQuestion = 0;
+      phase = null;
+      remaining = 0;
+
+      questionLog = Array.from({ length: totalQuestions }, () => ({
+        status: '대기',
+        solveUsed: 0,
+        reviewUsed: 0
+      }));
+
+      renderProgress();
+      timerDisplay.textContent = '00:00';
+      updatePhaseDisplay();
+
+      startQuestionBtn.disabled = false;
+      nextPhaseBtn.disabled = true;
+
+      updateSessionInfo();
+    });
+
+    startQuestionBtn.addEventListener('click', () => {
+      startFirstQuestion();
+    });
+
+    nextPhaseBtn.addEventListener('click', () => {
+      if (!sessionStarted || !phase) return;
+
+      clearTimer();
+      if (phase === 'solve') {
+        // 풀이 단계 강제 종료 → 바로 정답확인 단계
+        const elapsed = Math.round((Date.now() - phaseStartTime) / 1000);
+        questionLog[currentQuestion - 1].solveUsed = elapsed;
+        startReviewPhase();
+      } else if (phase === 'review') {
+        // 정답확인 단계 강제 종료 → 자동으로 다음 문제
+        finishReviewPhase();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter') {
+        if (!startQuestionBtn.disabled) {
+          e.preventDefault();
+          startQuestionBtn.click();
+        }
+      } else if (e.code === 'Space') {
+        if (!nextPhaseBtn.disabled) {
+          e.preventDefault();
+          nextPhaseBtn.click();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
